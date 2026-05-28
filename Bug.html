@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghid QA: Managementul Defectelor Software</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts & Fontshare -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; 
+        }
+        h1, h2, h3, h4, h5, h6 { 
+            font-family: 'Clash Display', 'Plus Jakarta Sans', sans-serif; 
+            letter-spacing: -0.01em;
+        }
+        pre, code, .font-mono { 
+            font-family: 'JetBrains Mono', 'Fira Code', monospace; 
+        }
+        
+        /* Smooth Fade In Animation for Tab Switches */
+        @keyframes tabFadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(8px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        .tab-content { display: none; }
+        .tab-content.active { 
+            display: block; 
+            animation: tabFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        html { scroll-behavior: smooth; }
+        
+        /* Custom scrollbar hiding helper */
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Floating background elements animation */
+        @keyframes floatBlob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -45px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: floatBlob 15s infinite ease-in-out;
+        }
+        .animate-blob-delayed {
+            animation: floatBlob 18s infinite ease-in-out;
+            animation-delay: 3s;
+        }
+
+        /* Scroll reveal class defaults */
+        .reveal-card {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-card.animate-reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Active state selector button style */
+        .active-state-btn {
+            background-color: #eef2ff !important;
+            border-color: #6366f1 !important;
+            color: #4338ca !important;
+            font-weight: 700;
+            box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+
+    <!-- Glow/Mesh background elements -->
+    <div class="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-gradient-to-br from-indigo-200/15 to-purple-200/15 blur-3xl pointer-events-none -z-10 animate-blob"></div>
+    <div class="absolute top-[35%] right-[-15%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-emerald-100/20 to-teal-100/20 blur-3xl pointer-events-none -z-10 animate-blob-delayed"></div>
+
+    <!-- TOP HEADER -->
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 sticky top-0 z-50 py-4 shadow-xs">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md">
+                    <i data-lucide="bug" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="text-lg font-bold text-slate-900 tracking-tight">QA Course</span>
+            </div>
+            <div class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-100">
+                Ghid Interactiv
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT (DOUĂ COLOANE) -->
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 flex flex-col lg:flex-row gap-8 lg:gap-12">
+        
+        <!-- NAVIGATION SIDEBAR (STÂNGA) -->
+        <aside class="lg:w-72 shrink-0">
+            <div class="lg:sticky lg:top-28 space-y-6 lg:space-y-8">
+                <div>
+                    <h2 class="text-[10px] font-bold uppercase text-slate-400 tracking-widest px-3 mb-3">Module Curs</h2>
+                    <nav class="flex lg:flex-col overflow-x-auto lg:overflow-x-visible pb-3 lg:pb-0 gap-2 scrollbar-none whitespace-nowrap lg:whitespace-normal">
+                        <a href="#introducere" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs hover:text-indigo-600 transition duration-200 bg-white/40 lg:bg-transparent border border-slate-200/30 lg:border-transparent shrink-0">
+                            <i data-lucide="info" class="w-4 h-4 text-slate-400"></i> Introducere
+                        </a>
+                        <a href="#lifecycle" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs hover:text-indigo-600 transition duration-200 bg-white/40 lg:bg-transparent border border-slate-200/30 lg:border-transparent shrink-0">
+                            <i data-lucide="git-commit" class="w-4 h-4 text-indigo-500"></i> 1. Bug Life Cycle
+                        </a>
+                        <a href="#bugreport" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs hover:text-indigo-600 transition duration-200 bg-white/40 lg:bg-transparent border border-slate-200/30 lg:border-transparent shrink-0">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-500"></i> 2. Bug Report
+                        </a>
+                        <a href="#matrix" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs hover:text-indigo-600 transition duration-200 bg-white/40 lg:bg-transparent border border-slate-200/30 lg:border-transparent shrink-0">
+                            <i data-lucide="layers" class="w-4 h-4 text-amber-500"></i> 3. Severity vs Priority
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="pt-6 border-t border-slate-200 hidden lg:block">
+                    <h2 class="text-[10px] font-bold uppercase text-slate-400 tracking-widest px-3 mb-3">Evaluare</h2>
+                    <a href="#quiz" class="flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition duration-200 shadow-md cursor-pointer">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i> Rerulează Quiz (15 Q)
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA (DREAPTA) -->
+        <main class="flex-1 space-y-10 md:space-y-12 min-w-0">
+
+            <!-- INTRODUCERE -->
+            <section id="introducere" class="reveal-card bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-sm transition-all duration-300 scroll-mt-28">
+                <h2 class="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Introducere</h2>
+                <p class="text-slate-700 text-base md:text-lg leading-relaxed">
+                    În testarea software, cel mai important lucru este claritatea. Acest ghid te ajută să înțelegi cum se raportează corect erorile și cum comunicăm simplu și direct cu echipa de dezvoltare pentru a asigura calitatea codului.
+                </p>
+            </section>
+
+            <!-- 1. BUG LIFE CYCLE -->
+            <section id="lifecycle" class="reveal-card bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-sm transition-all duration-300 scroll-mt-28">
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div class="p-2 bg-indigo-50 rounded-xl text-indigo-500">
+                        <i data-lucide="git-commit" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-900">1. Ciclul de Viață al unui Defect (Bug Life Cycle)</h3>
+                </div>
+                
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-5 mb-6">
+                    <p class="text-base md:text-lg text-indigo-950 leading-relaxed">
+                        <strong class="text-indigo-800 block mb-1">Definiție Simplă:</strong> Drumul parcurs de un bug din momentul în care este descoperit de tester și până când este reparat de programator și închis definitiv.
+                    </p>
+                </div>
+
+                <!-- DIAGRAMA FLUXULUI DE LUCRU -->
+                <div class="bg-slate-50/80 rounded-2xl p-5 mb-8 border border-slate-200/60">
+                    <h4 class="text-sm font-bold text-slate-600 mb-4 flex items-center gap-2">
+                        <i data-lucide="git-merge" class="w-4 h-4 text-indigo-500"></i> Diagrama Stărilor (Fluxul de Lucru)
+                    </h4>
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-3 lg:gap-2.5 py-3 overflow-x-auto scrollbar-none">
+                        <!-- flow-new -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="flow-new" class="flow-circle w-14 h-14 rounded-full border-2 flex items-center justify-center font-bold text-xs bg-indigo-100 border-indigo-400 text-indigo-700 scale-110 shadow-xs transition-all duration-300">NEW</div>
+                            <span class="text-[10px] font-semibold text-indigo-600 mt-1">Tester</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 rotate-90 md:rotate-0"></i>
+                        
+                        <!-- flow-assigned -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="flow-assigned" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">ASSG</div>
+                            <span class="text-[10px] font-semibold text-purple-600 mt-1">Lead Dev</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 rotate-90 md:rotate-0"></i>
+
+                        <!-- flow-open -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="flow-open" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">OPEN</div>
+                            <span class="text-[10px] font-semibold text-amber-600 mt-1">Dev</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 rotate-90 md:rotate-0"></i>
+
+                        <!-- flow-fixed -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="flow-fixed" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">FIXD</div>
+                            <span class="text-[10px] font-semibold text-emerald-600 mt-1">Dev</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 rotate-90 md:rotate-0"></i>
+
+                        <!-- flow-retest -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="flow-retest" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">RETS</div>
+                            <span class="text-[10px] font-semibold text-sky-600 mt-1">Tester</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 rotate-90 md:rotate-0"></i>
+
+                        <!-- flow-closed / flow-reopened -->
+                        <div class="flex flex-row md:flex-col gap-2 shrink-0">
+                            <div class="flex flex-col items-center">
+                                <div id="flow-closed" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">CLSD</div>
+                                <span class="text-[10px] font-semibold text-emerald-700 mt-0.5">CLOSED</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div id="flow-reopened" class="flow-circle w-14 h-14 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-xs bg-white transition-all duration-300">REOP</div>
+                                <span class="text-[10px] font-semibold text-rose-600 mt-0.5">REOPENED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive State Selector -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Selector buttons list -->
+                    <div class="lg:col-span-1 flex lg:flex-col overflow-x-auto lg:overflow-x-visible pb-3 lg:pb-0 gap-2 bg-slate-50/80 p-3 rounded-2xl border border-slate-200/60 scrollbar-none whitespace-nowrap lg:whitespace-normal">
+                        <button onclick="showStatus('new')" id="btn-new" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-white border border-slate-200 transition-all duration-200 cursor-pointer shrink-0 active-state-btn">
+                            <span>NEW</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('assigned')" id="btn-assigned" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>ASSIGNED</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('open')" id="btn-open" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>OPEN</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('fixed')" id="btn-fixed" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>FIXED</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('retest')" id="btn-retest" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>RETEST</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('reopened')" id="btn-reopened" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>REOPENED</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                        <button onclick="showStatus('closed')" id="btn-closed" class="status-btn inline-flex lg:flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition-all duration-200 cursor-pointer shrink-0">
+                            <span>CLOSED</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 hidden lg:block"></i>
+                        </button>
+                    </div>
+
+                    <!-- Screen: State Content -->
+                    <div class="lg:col-span-2 bg-slate-950 rounded-2xl p-6 md:p-8 text-white flex flex-col justify-between min-h-[220px] shadow-lg">
+                        <div id="status-new" class="tab-content active space-y-3 relative z-10">
+                            <div class="text-indigo-400 font-bold text-xs tracking-wider uppercase">NEW (Nou)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Bug-ul a fost descoperit și salvat în sistem. Nimeni nu a început încă lucrul la el.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Tester</div>
+                        </div>
+                        <div id="status-assigned" class="tab-content space-y-3 relative z-10">
+                            <div class="text-purple-400 font-bold text-xs tracking-wider uppercase">ASSIGNED (Atribuit)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Bug-ul a fost atribuit unui programator specific care urmează să îl repare.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Programator</div>
+                        </div>
+                        <div id="status-open" class="tab-content space-y-3 relative z-10">
+                            <div class="text-amber-400 font-bold text-xs tracking-wider uppercase">OPEN (Deschis)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Programatorul cercetează codul pentru a depista cauza erorii și a pregăti reparația.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Programator</div>
+                        </div>
+                        <div id="status-fixed" class="tab-content space-y-3 relative z-10">
+                            <div class="text-emerald-400 font-bold text-xs tracking-wider uppercase">FIXED (Reparat)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Programatorul a modificat codul și a rezolvat problema. Varianta nouă este gata de verificat.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Programator</div>
+                        </div>
+                        <div id="status-retest" class="tab-content space-y-3 relative z-10">
+                            <div class="text-sky-400 font-bold text-xs tracking-wider uppercase">RETEST (Re-testare)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Testerul verifică din nou aplicația pentru a se asigura că eroarea a dispărut.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Tester</div>
+                        </div>
+                        <div id="status-reopened" class="tab-content space-y-3 relative z-10">
+                            <div class="text-rose-400 font-bold text-xs tracking-wider uppercase">REOPENED (Redeschis)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Problema nu s-a rezolvat complet. Bug-ul se întoarce la programator pentru a fi corectat din nou.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Tester</div>
+                        </div>
+                        <div id="status-closed" class="tab-content space-y-3 relative z-10">
+                            <div class="text-slate-400 font-bold text-xs tracking-wider uppercase">CLOSED (Închis)</div>
+                            <p class="text-slate-300 leading-relaxed text-base">Eroarea a fost remediată cu succes și confirmată. Tichetul este închis definitiv.</p>
+                            <div class="text-[10px] text-slate-500 pt-3 border-t border-slate-800/80">RESPONSABIL: Tester</div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 2. BUG REPORT -->
+            <section id="bugreport" class="reveal-card bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-sm transition-all duration-300 scroll-mt-28">
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div class="p-2 bg-emerald-50 rounded-xl text-emerald-500">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-900">2. Bug Report</h3>
+                </div>
+                
+                <p class="text-sm md:text-base text-slate-600 mb-8 leading-relaxed">
+                    Un raport de bug bun trebuie să fie simplu, obiectiv și la obiect. Evităm părerile personale (cum ar fi „butonul arată urât" sau „aplicația merge prost") și descriem exact faptele concrete.
+                </p>
+
+                <!-- BENTO GRID LAYOUT FOR COMPONENTE -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                    <!-- Card 1: Titlu (Summary) -->
+                    <div class="relative bg-white/80 border border-slate-200/60 rounded-2xl p-5 md:p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-indigo-200/80 transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-500"></i>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-900">Titlu (Summary)</h4>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">
+                            Folosim formula standard:
+                            <span class="block mt-2 font-bold text-indigo-700 bg-indigo-50/65 py-1.5 px-2.5 rounded-lg border border-indigo-100 text-sm">[Ce?] [Unde?] [În ce condiții?]</span>
+                        </p>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60 text-left">
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase font-bold tracking-wider mb-1">Exemplu</span>
+                            <p class="font-mono text-xs text-slate-700 leading-relaxed">Eroare HTTP 403 la descărcarea extrasului PDF din ecranul Istoric Tranzacții.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Precondiții -->
+                    <div class="relative bg-white/80 border border-slate-200/60 rounded-2xl p-5 md:p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-indigo-200/80 transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center">
+                                <i data-lucide="key" class="w-4 h-4 text-amber-500"></i>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-900">Precondiții</h4>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">
+                            Starea obligatorie a aplicației înainte de a începe pașii (ex: tip cont, configurări sau date pregătite).
+                        </p>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60 text-left">
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase font-bold tracking-wider mb-1">Exemplu</span>
+                            <p class="font-mono text-xs text-slate-700 leading-relaxed">Cont active tip "Premium" cu cel puțin o tranzacție finalizată.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Pași de Reproducere -->
+                    <div class="relative bg-white/80 border border-slate-200/60 rounded-2xl p-5 md:p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-indigo-200/80 transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-blue-500"></i>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-900">Pași de Reproducere</h4>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">
+                            Acțiunile simple și ordonate pe care oricine le poate parcurge pentru a reproduce comportamentul eronat.
+                        </p>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60 text-left">
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase font-bold tracking-wider mb-1">Exemplu</span>
+                            <div class="font-mono text-xs text-slate-700 leading-relaxed space-y-1">
+                                <div>1. Navigare la <span class="bg-slate-200/60 text-slate-800 px-1 rounded text-[10px] font-mono">/account/history</span></div>
+                                <div>2. Click pe butonul "Export PDF"</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Rezultat Actual vs Așteptat -->
+                    <div class="relative bg-white/80 border border-slate-200/60 rounded-2xl p-5 md:p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-indigo-200/80 transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center">
+                                <i data-lucide="git-compare" class="w-4 h-4 text-rose-500"></i>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-900">Rezultat Actual vs Așteptat</h4>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">
+                            Comparația neutră: ce face sistemul greșit (Actual) față de ce trebuia să facă corect (Așteptat).
+                        </p>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60 text-left text-xs space-y-1">
+                            <div><span class="text-rose-600 font-bold">Actual:</span> Nu descarcă fișierul; eroare 403.</div>
+                            <div><span class="text-emerald-600 font-bold">Așteptat:</span> Descărcarea PDF pornește automat.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEORIE EXTRA: BUG REPORT -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 pt-6 border-t border-slate-200/80">
+                    <!-- Card 1: Izolarea Defectului -->
+                    <div class="bg-amber-50/20 border border-amber-100/60 rounded-2xl p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-amber-200/80 transition-all duration-300">
+                        <h4 class="text-lg font-bold text-amber-900 flex items-center gap-2 mb-3">
+                            <i data-lucide="filter" class="w-5 h-5 text-amber-600"></i> Izolarea Defectului (Defect Isolation)
+                        </h4>
+                        <p class="text-sm text-slate-800 leading-relaxed mb-3">
+                            Înainte de a te grăbi să raportezi, izolează bug-ul. Testează cu date diverse pentru a găsi detaliile cheie:
+                        </p>
+                        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-2 leading-relaxed">
+                            <li>Se manifestă doar pe Safari sau pe toate browserele (Chrome, Firefox)?</li>
+                            <li>Apare pe toate conturile sau doar pe cele premium?</li>
+                            <li>Este o problemă de design sau serverul trimite date eronate (eroare de rețea)?</li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 2: Regula de Aur -->
+                    <div class="bg-indigo-50/20 border border-indigo-100/60 rounded-2xl p-6 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-indigo-200/80 transition-all duration-300">
+                        <h4 class="text-lg font-bold text-indigo-900 flex items-center gap-2 mb-3">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-indigo-600"></i> Regula: „Un singur bug per tichet"
+                        </h4>
+                        <p class="text-sm text-slate-800 leading-relaxed">
+                            Nu pune niciodată defecte diferite în cadrul aceluiași raport (ex: „Nu funcționează plata cu cardul ȘI textul din meniu este deplasat").
+                        </p>
+                        <p class="text-sm text-slate-800 leading-relaxed mt-3">
+                            <strong>De ce?</strong> Fiecare bug are propriul drum. Dacă programatorul rezolvă doar plata, tichetul nu poate fi închis deoarece meniul a rămas nerezolvat, blocând progresul echipei.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. SEVERITY VS PRIORITY -->
+            <section id="matrix" class="reveal-card bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-sm transition-all duration-300 scroll-mt-28">
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div class="p-2 bg-amber-50 rounded-xl text-amber-500">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-900">3. Severitate vs Prioritate</h3>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════ -->
+                <!-- SECȚIUNEA A – FORMULE MAGICE (ANALOGII)         -->
+                <!-- ═══════════════════════════════════════════════ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    <!-- Definiție SEVERITATE -->
+                    <div class="p-5 bg-rose-50/40 rounded-2xl border border-rose-200/80 leading-relaxed transition-all duration-300">
+                        <h4 class="font-bold text-rose-800 text-base mb-1">🛠️ SEVERITATE (Impact Tehnic)</h4>
+                        <p class="text-slate-700 text-sm md:text-base font-semibold">Formula magică: Ce și cât de grav se strică în motor.</p>
+                        <p class="text-xs md:text-sm text-slate-500 mt-1">Stabilită de QA / Programatori pe bază de cod și logică tehnică.</p>
+                    </div>
+                    <!-- Definiție PRIORITATE -->
+                    <div class="p-5 bg-amber-50/40 rounded-2xl border border-amber-200/80 leading-relaxed transition-all duration-300">
+                        <h4 class="font-bold text-amber-800 text-base mb-1">📢 PRIORITATE (Urgență Business)</h4>
+                        <p class="text-slate-700 text-sm md:text-base font-semibold">Formula magică: Cine și cât de tare țipă dinspre business.</p>
+                        <p class="text-xs md:text-sm text-slate-500 mt-1">Stabilită de Product Owner / Manageri pe bază de bani și clienți.</p>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════ -->
+                <!-- SECȚIUNEA B – NIVELURI PE SCURT (MAX 15 CUVINTE) -->
+                <!-- ═══════════════════════════════════════════════ -->
+                <div class="mt-8 pt-6 border-t border-slate-200/80">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs md:text-sm">
+                        <!-- Severity Levels -->
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-rose-800 text-base flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Niveluri Severitate
+                            </h4>
+                            <ul class="space-y-2 text-slate-700">
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🔴 <strong>High:</strong> Server picat, crash total sau funcție critică complet blocată fără workaround.
+                                </li>
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🟡 <strong>Medium:</strong> Funcție importantă defectă, dar utilizatorul are o cale ocolitoare (workaround).
+                                </li>
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🟢 <strong>Low:</strong> Mic defect vizual sau cosmetic care nu afectează deloc utilizarea.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Priority Levels -->
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-amber-800 text-base flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Niveluri Prioritate
+                            </h4>
+                            <ul class="space-y-2 text-slate-700">
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🔴 <strong>High:</strong> Reparăm ACUM! Pierdem direct vânzări sau ne stricăm grav imaginea publică.
+                                </li>
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🟡 <strong>Medium:</strong> Reparăm în sprintul curent. Deranjează vizibil utilizatorii, dar nu e blocaj critic.
+                                </li>
+                                <li class="p-2.5 bg-white/50 border border-slate-200/60 rounded-xl">
+                                    🟢 <strong>Low:</strong> Reparăm când avem timp. Scenariu foarte rar sau zonă complet secundară.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════ -->
+                <!-- SECȚIUNEA C – TABEL COMPARATIV FLASH            -->
+                <!-- ═══════════════════════════════════════════════ -->
+                <div class="mt-8 pt-6 border-t border-slate-200/80">
+                    <h4 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="grid-2x2" class="w-5 h-5 text-indigo-500"></i> Tabel Comparativ Flash (Cele 4 Scenarii)
+                    </h4>
+
+                    <div class="overflow-x-auto -mx-2 px-2">
+                        <table class="w-full text-xs md:text-sm border-collapse rounded-2xl overflow-hidden shadow-xs">
+                            <thead>
+                                <tr class="bg-slate-900 text-white text-xs">
+                                    <th class="px-4 py-3.5 text-left font-bold tracking-wider uppercase">Combinație (Tehnic + Business)</th>
+                                    <th class="px-4 py-3.5 text-left font-bold tracking-wider uppercase">Ce s-a întâmplat? (Defect)</th>
+                                    <th class="px-4 py-3.5 text-left font-bold tracking-wider uppercase">Traducere pe românește (Impact)</th>
+                                    <th class="px-4 py-3.5 text-center font-bold tracking-wider uppercase">Ce facem cu el? (Decizie)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- ROW 1 — SEV HIGH / PRIO HIGH -->
+                                <tr class="bg-rose-50/60 border-b border-rose-100 hover:bg-rose-100/50 transition-colors duration-150 text-slate-700">
+                                    <td class="px-4 py-4 align-middle">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-bold font-mono">🔴 SEV HIGH</span><br class="hidden sm:inline">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-bold font-mono sm:mt-1">🔴 PRIO HIGH</span>
+                                        <span class="block text-[10px] text-rose-600 font-semibold mt-1">Stricat rău & Urgență maximă</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle font-bold text-slate-900">
+                                        Plata blocată <br><span class="font-normal text-slate-500 text-xs">(Checkout crash)</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-slate-600">
+                                        Aplicația crapă când clienții încearcă să plătească. **Pierdem bani în fiecare secundă!** 💸
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-center">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-bold tracking-wider uppercase shadow-xs">🚨 Hotfix Acum!</span>
+                                    </td>
+                                </tr>
+                                <!-- ROW 2 — SEV HIGH / PRIO LOW -->
+                                <tr class="bg-indigo-50/40 border-b border-indigo-100 hover:bg-indigo-100/40 transition-colors duration-150 text-slate-700">
+                                    <td class="px-4 py-4 align-middle">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-bold font-mono">🔴 SEV HIGH</span><br class="hidden sm:inline">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold font-mono sm:mt-1">🟢 PRIO LOW</span>
+                                        <span class="block text-[10px] text-slate-500 font-semibold mt-1">Stricat rău & Fără urgență</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle font-bold text-slate-900">
+                                        Crash la export istoric <br><span class="font-normal text-slate-500 text-xs">(Safari + Win 8)</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-slate-600">
+                                        Aplicația se blochează doar în condiții extrem de rare. **Nu o să vadă aproape nimeni eroarea.** 🔍
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-center">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl bg-slate-500 text-white text-[11px] font-bold tracking-wider uppercase shadow-xs">📁 În Backlog</span>
+                                    </td>
+                                </tr>
+                                <!-- ROW 3 — SEV LOW / PRIO HIGH -->
+                                <tr class="bg-amber-50/40 border-b border-amber-100 hover:bg-amber-100/40 transition-colors duration-150 text-slate-700">
+                                    <td class="px-4 py-4 align-middle">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold font-mono">🟢 SEV LOW</span><br class="hidden sm:inline">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-bold font-mono sm:mt-1">🔴 PRIO HIGH</span>
+                                        <span class="block text-[10px] text-amber-600 font-semibold mt-1">Defect minor & Urgență maximă</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle font-bold text-slate-900">
+                                        Logo inversat <br><span class="font-normal text-slate-500 text-xs">(Pe pagina principală)</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-slate-600">
+                                        Totul merge perfect, dar numele firmei e scris greșit pe Homepage. **Ne facem de râs public!** 🤦‍♂️
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-center">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-bold tracking-wider uppercase shadow-xs">⚡ Sprint Curent</span>
+                                    </td>
+                                </tr>
+                                <!-- ROW 4 — SEV LOW / PRIO LOW -->
+                                <tr class="bg-slate-50/60 hover:bg-slate-100/50 transition-colors duration-150 text-slate-700">
+                                    <td class="px-4 py-4 align-middle">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold font-mono">🟢 SEV LOW</span><br class="hidden sm:inline">
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold font-mono sm:mt-1">🟢 PRIO LOW</span>
+                                        <span class="block text-[10px] text-slate-500 font-semibold mt-1">Defect minor & Fără urgență</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle font-bold text-slate-900">
+                                        Copyright deplasat <br><span class="font-normal text-slate-500 text-xs">(Deplasat cu 2px în footer)</span>
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-slate-600">
+                                        Textul din subsol e puțin deplasat. **Nimeni nu-l observă și nu blochează nimic.** 🔎
+                                    </td>
+                                    <td class="px-4 py-4 align-middle text-center">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl bg-slate-400 text-white text-[11px] font-bold tracking-wider uppercase shadow-xs">💤 Amânat (Later)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. QUIZ EXTINS (10 ÎNTREBĂRI) -->
+            <section id="quiz" class="bg-slate-950 rounded-3xl p-6 md:p-8 text-white scroll-mt-28 relative overflow-hidden shadow-xl">
+                <div class="absolute -right-16 -top-16 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-16 -bottom-16 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center gap-4 mb-8 border-b border-slate-800 pb-5 relative z-10">
+                    <div class="p-2.5 bg-emerald-500/15 border border-slate-800 rounded-xl text-emerald-400">
+                        <i data-lucide="check-square" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold tracking-tight">Evaluare Cunoștințe (15 Întrebări)</h3>
+                        <p class="text-xs md:text-sm text-slate-400 mt-1">Test grilă bazat pe cazuri reale de producție și terminologie QA practică.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6 relative z-10">
+                    <!-- Q1 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 01]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Care este elementul decisiv în definirea SEVERITĂȚII unui defect?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(1, 'A', this)" class="q-btn-1 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Numărul de clienți afectați în prima oră de la lansare.</button>
+                            <button onclick="checkAnswer(1, 'B', this)" class="q-btn-1 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Gradul de blocare a funcționalităților tehnice conform arhitecturii sistemului.</button>
+                        </div>
+                        <div id="feedback-1" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 02]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">O eroare gramaticală gravă pe ecranul principal de Login blochează procesul de autentificare?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(2, 'A', this)" class="q-btn-2 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Da, deci are severitate critică (High Severity).</button>
+                            <button onclick="checkAnswer(2, 'B', this)" class="q-btn-2 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Nu, are severitate scăzută (Low Severity), dar prioritate ridicată (High Priority) din cauza imaginii mărcii.</button>
+                        </div>
+                        <div id="feedback-2" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 03]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Dacă un defect se manifestă doar pe o versiune de browser Beta utilizată de sub 0.01% din utilizatori, dar cauzează pierderi de date, ce clasificare primește?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(3, 'A', this)" class="q-btn-3 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) High Severity & Low Priority</button>
+                            <button onclick="checkAnswer(3, 'B', this)" class="q-btn-3 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Low Severity & High Priority</button>
+                        </div>
+                        <div id="feedback-3" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 04]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Care este formularea corectă și obiectivă pentru secțiunea "Actual Result" dintr-un raport?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(4, 'A', this)" class="q-btn-4 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Aplicația se mișcă groaznic și butoanele par blocate la click.</button>
+                            <button onclick="checkAnswer(4, 'B', this)" class="q-btn-4 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Elementul 'Submit' nu răspunde la evenimentul de click; consola returnează un timeout după 5000ms.</button>
+                        </div>
+                        <div id="feedback-4" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 05]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Ce reprezintă starea „DUPLICATE" în ciclul de viață al unui defect?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(5, 'A', this)" class="q-btn-5 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) O problemă identică raportată deja într-un alt tichet activ.</button>
+                            <button onclick="checkAnswer(5, 'B', this)" class="q-btn-5 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Un bug care apare de două ori pe același ecran.</button>
+                        </div>
+                        <div id="feedback-5" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 06]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Când se poate schimba starea unui defect direct din „NEW" în „REJECTED"?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(6, 'A', this)" class="q-btn-6 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Când testerul realizează că a greșit mediul de testare.</button>
+                            <button onclick="checkAnswer(6, 'B', this)" class="q-btn-6 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Când analiza tehnică demonstrează că sistemul funcționează conform specificațiilor scrise în cerințe.</button>
+                        </div>
+                        <div id="feedback-6" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q7 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 07]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Care este scopul includerii secțiunii „Precondiții" într-un Bug Report?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(7, 'A', this)" class="q-btn-7 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Să scurteze lista pașilor de reproducere, setând starea inițială obligatorie a sistemului.</button>
+                            <button onclick="checkAnswer(7, 'B', this)" class="q-btn-7 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Să explice ce instrumente de testare au fost folosite.</button>
+                        </div>
+                        <div id="feedback-7" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q8 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 08]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Conform ISTQB, care este diferența corectă dintre Eroare (Error) și Defect (Bug)?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(8, 'A', this)" class="q-btn-8 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Oamenii comit Erori (greșeli de gîndire/cod), care introduc Defecte (bug-uri) în codul sursă.</button>
+                            <button onclick="checkAnswer(8, 'B', this)" class="q-btn-8 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Sunt sinonime perfecte și se pot folosi la fel.</button>
+                        </div>
+                        <div id="feedback-8" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q9 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 09]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">De ce nu se recomandă combinarea mai multor probleme în interiorul unui singur Bug Report?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(9, 'A', this)" class="q-btn-9 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Pentru că îngreunează procesul de urmărire (tracking) și validare; un defect poate fi reparat în timp ce celălalt rămâne activ.</button>
+                            <button onclick="checkAnswer(9, 'B', this)" class="q-btn-9 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Pentru că baza de date din JIRA are o limită de caractere pe tichet.</button>
+                        </div>
+                        <div id="feedback-9" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q10 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 10]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Ce înseamnă că un test de regresie a eșuat în faza de RETEST a unui bug?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(10, 'A', this)" class="q-btn-10 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Repararea bug-ului inițial a stricat un cod conex care funcționa corect în trecut.</button>
+                            <button onclick="checkAnswer(10, 'B', this)" class="q-btn-10 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Serverul de testare s-a oprit din cauza lipsei de memorie.</button>
+                        </div>
+                        <div id="feedback-10" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q11 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 11]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">În ce etape ale ciclului de viață al defectului este responsabil Developerul (Programatorul)?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(11, 'A', this)" class="q-btn-11 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) NEW, RETEST și CLOSED.</button>
+                            <button onclick="checkAnswer(11, 'B', this)" class="q-btn-11 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) ASSIGNED, OPEN și FIXED.</button>
+                        </div>
+                        <div id="feedback-11" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q12 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 12]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Ce înseamnă când un bug valid primește starea „DEFERRED"?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(12, 'A', this)" class="q-btn-12 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Rezolvarea defectului a fost amânată pentru o versiune/update viitor.</button>
+                            <button onclick="checkAnswer(12, 'B', this)" class="q-btn-12 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Defectul a fost marcat ca fiind o eroare a echipei de design.</button>
+                        </div>
+                        <div id="feedback-12" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q13 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 13]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Care este diferența principală între Retesting și Regression Testing?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(13, 'A', this)" class="q-btn-13 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Retesting verifică reparația exactă; Regression verifică dacă alte zone au fost afectate.</button>
+                            <button onclick="checkAnswer(13, 'B', this)" class="q-btn-13 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Retesting-ul este opțional; Regression testing este obligatoriu prin lege.</button>
+                        </div>
+                        <div id="feedback-13" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q14 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 14]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Cine are autoritatea principală să modifice Prioritatea (Priority) unui tichet?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(14, 'A', this)" class="q-btn-14 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Product Owner / Business Stakeholder / Project Manager.</button>
+                            <button onclick="checkAnswer(14, 'B', this)" class="q-btn-14 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Primul tester care rulează verificarea automată.</button>
+                        </div>
+                        <div id="feedback-14" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+
+                    <!-- Q15 -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <span class="text-[10px] font-mono text-emerald-400 tracking-widest block uppercase font-bold">[ÎNTREBAREA // 15]</span>
+                        <p class="text-sm md:text-base font-semibold text-slate-200">Dacă un defect blochează o funcționalitate mare, dar există un workaround simplu la îndemână, ce severitate are?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                            <button onclick="checkAnswer(15, 'A', this)" class="q-btn-15 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">A) Severity High</button>
+                            <button onclick="checkAnswer(15, 'B', this)" class="q-btn-15 text-left p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition duration-150 cursor-pointer">B) Severity Medium</button>
+                        </div>
+                        <div id="feedback-15" class="hidden text-xs md:text-sm p-3.5 rounded-lg"></div>
+                    </div>
+                </div>
+
+                <!-- Quiz Results Panel -->
+                <div id="quiz-result" class="hidden bg-slate-900/90 border border-indigo-500/40 rounded-2xl p-6 mt-8 text-center space-y-3 relative z-10">
+                    <div id="quiz-badge" class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-2xl">
+                        🏆
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-100">Rezultat Evaluare</h4>
+                    <p class="text-sm md:text-base text-slate-300" id="quiz-score-text">Ai răspuns corect la 0 din 15 de întrebări.</p>
+                    <p class="text-xs md:text-sm text-indigo-400 font-semibold" id="quiz-feedback-text">Completează toate întrebările pentru a vedea rezultatele.</p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Init Lucide icons and scroll reveal
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            // Set up scroll reveal animation observer
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-reveal');
+                    }
+                });
+            }, { threshold: 0.05 });
+            document.querySelectorAll('.reveal-card').forEach(el => observer.observe(el));
+            
+            // Set initial state
+            setTimeout(() => {
+                showStatus('new');
+            }, 300);
+        });
+
+        function showStatus(statusId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                btn.classList.remove('active-state-btn');
+            });
+            
+            // Show status tab
+            document.getElementById('status-' + statusId).classList.add('active');
+            
+            // Select button
+            document.getElementById('btn-' + statusId).classList.add('active-state-btn');
+
+            // Find matching flowchart node
+            const activeCircle = document.getElementById('flow-' + statusId);
+            document.querySelectorAll('.flow-circle').forEach(circle => {
+                circle.classList.remove('bg-indigo-100', 'border-indigo-400', 'text-indigo-700', 'scale-110', 'shadow-xs');
+                circle.classList.add('bg-white', 'border-slate-300');
+            });
+
+            if (activeCircle) {
+                activeCircle.classList.add('bg-indigo-100', 'border-indigo-400', 'text-indigo-700', 'scale-110', 'shadow-xs');
+                activeCircle.classList.remove('bg-white', 'border-slate-300');
+            }
+        }
+
+        const answers = { 
+            1: 'B', 2: 'B', 3: 'A', 4: 'B', 5: 'A', 6: 'B', 7: 'A', 8: 'A', 9: 'A', 10: 'A',
+            11: 'B', 12: 'A', 13: 'A', 14: 'A', 15: 'B'
+        };
+        const notes = {
+            1: "Corect! Severitatea măsoară impactul structural/funcțional direct asupra aplicației (cât de mult este stricat codul).",
+            2: "Corect! Greșeala este vizibilă pe prima pagină (Low Severity, nu strică codul), dar strică grav imaginea firmei (High Priority).",
+            3: "Corect! Pierderea de date este tehnic gravă (High Severity), dar numărul mic de utilizatori reduce considerabil urgența (Low Priority).",
+            4: "Corect! Rezultatul actual reprezintă pur comportamente observabile în sistem și date clare, nu opinii personale.",
+            5: "Corect! Duplicate înseamnă că bug-ul este deja înregistrat de un coleg într-un tichet anterior.",
+            6: "Corect! Când analiza arată că acel comportament este cel dorit de design/business, defectul este respins (Rejected).",
+            7: "Corect! Precondițiile definesc starea obligatorie a aplicației înainte de pornirea primului pas.",
+            8: "Corect! Oamenii fac erori (greșeli de cod), care introduc defecte/bug-uri în aplicație.",
+            9: "Corect! Fiecare bug trebuie tratat separat pentru a evita blocarea tichetelor din cauza reparațiilor parțiale.",
+            10: "Corect! Regresia înseamnă că o secțiune ce mergea corect în trecut a fost stricată de codul nou adăugat.",
+            11: "Corect! Programatorul are sarcina de a prelua (ASSIGNED), investiga (OPEN) și rezolva defectul (FIXED).",
+            12: "Corect! Deferred înseamnă amânarea rezolvării pentru un release viitor.",
+            13: "Corect! Retesting validează remedierea bug-ului, iar regresia verifică dacă alte zone au fost afectate.",
+            14: "Corect! Reprezentanții de business/Product Owner-ul stabilesc prioritatea în funcție de urgența de afaceri.",
+            15: "Corect! Deoarece există o soluție de ocolire facilă (workaround), impactul tehnic scade la Medium."
+        };
+
+        let userScores = {};
+        const totalQuestions = 15;
+
+        function checkAnswer(qNum, choice, btn) {
+            const fb = document.getElementById(`feedback-${qNum}`);
+            const group = document.querySelectorAll(`.q-btn-${qNum}`);
+            group.forEach(b => b.removeAttribute('onclick'));
+
+            const isCorrect = (choice === answers[qNum]);
+            userScores[qNum] = isCorrect;
+
+            if (isCorrect) {
+                btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-300');
+                fb.className = "block text-sm p-3.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 mt-3";
+                fb.innerText = notes[qNum];
+            } else {
+                btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-300');
+                fb.className = "block text-sm p-3.5 rounded-xl bg-rose-500/10 text-rose-300 border border-rose-500/30 mt-3";
+                fb.innerText = `Răspuns greșit. Răspunsul corect este: Varianta ${answers[qNum]}.`;
+                group.forEach(b => {
+                    if (b.innerText.startsWith(answers[qNum])) b.classList.add('bg-emerald-500/10', 'text-emerald-300', 'border-emerald-500/40');
+                });
+            }
+
+            updateQuizResult();
+        }
+
+        function updateQuizResult() {
+            const answeredCount = Object.keys(userScores).length;
+            const correctCount = Object.values(userScores).filter(val => val === true).length;
+            
+            const resultPanel = document.getElementById('quiz-result');
+            const scoreText = document.getElementById('quiz-score-text');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            const badge = document.getElementById('quiz-badge');
+
+            if (answeredCount === totalQuestions) {
+                resultPanel.classList.remove('hidden');
+                scoreText.innerText = `Ai răspuns corect la ${correctCount} din ${totalQuestions} de întrebări!`;
+                
+                const percentage = (correctCount / totalQuestions) * 100;
+                
+                if (correctCount === totalQuestions) {
+                    badge.innerText = "🏆";
+                    feedbackText.className = "text-sm md:text-base text-emerald-400 font-bold mt-2";
+                    feedbackText.innerText = "Genial! Ai trecut cu brio testul cu scor maxim de 15/15! Ești pregătit să devii un QA Lead de succes! 🚀";
+                } else if (percentage >= 80) {
+                    badge.innerText = "✨";
+                    feedbackText.className = "text-sm md:text-base text-emerald-400 font-bold mt-2";
+                    feedbackText.innerText = `Felicitări! Ai trecut cu brio testul (Scor: ${correctCount}/${totalQuestions}). Ești pe drumul cel bun spre excelență în QA! 🌟`;
+                } else if (percentage >= 50) {
+                    badge.innerText = "👍";
+                    feedbackText.className = "text-sm md:text-base text-amber-400 font-bold mt-2";
+                    feedbackText.innerText = `Ai trecut testul (Scor: ${correctCount}/${totalQuestions}). Mai poți revizui din când în când ghidul pentru a-ți fixa noțiunile! 📖`;
+                } else {
+                    badge.innerText = "❌";
+                    feedbackText.className = "text-sm md:text-base text-rose-400 font-bold mt-2";
+                    feedbackText.innerText = `Scor obținut: ${correctCount}/${totalQuestions}. Îți recomandăm să parcurgi ghidul din nou și să încerci încă o dată! 💪`;
+                }
+                
+                resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    </script>
+
+</body>
+</html>
